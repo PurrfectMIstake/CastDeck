@@ -5,6 +5,15 @@ play/pause/stop commands to several **Android TV** and **Google TV** devices fro
 It talks to your TVs over your local network using Android debugging (ADB), with no accounts,
 sign-ins, or cloud services involved.
 
+## Download
+
+[**Download CastDeck.exe (v1.0.0, 67.8 MB)**](https://github.com/PurrfectMIstake/CastDeck/releases/download/v1.0.0/CastDeck.exe) ·
+[Release notes](https://github.com/PurrfectMIstake/CastDeck/releases/tag/v1.0.0)
+
+The download is a portable, self-contained Windows 10/11 x64 executable; no installer or separate
+.NET installation is needed. SHA-256:
+`40B04414E1AC7A68A18FE72DA350763B5ECC2CDD7891D4CE3F7270A358E6DFD5`.
+
 ![CastDeck in preview mode](docs/screenshot-demo.png)
 
 > The screenshot above shows **preview (demo) mode**, which uses sample TVs and sends no commands.
@@ -49,7 +58,8 @@ devices (a Chromecast with Google TV works because it runs Google TV and support
 
 ## Quick start
 
-1. Run `dist\CastDeck.exe` (see [Building from source](#building-from-source) to produce it).
+1. Download `CastDeck.exe` from [Releases](https://github.com/PurrfectMIstake/CastDeck/releases/latest)
+   and run it, or build it yourself with the [source build](#building-from-source) commands.
 2. Turn on debugging on each TV — see [Preparing your TVs](#preparing-your-tvs).
 3. Open **TVs** in the sidebar, then click **Add a TV** or **Scan network**.
 4. Go to **Cast**, pick a group, and click a streaming app tile, open a YouTube link, or use the
