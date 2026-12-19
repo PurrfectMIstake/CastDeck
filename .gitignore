@@ -1,0 +1,19 @@
+# Build output
+bin/
+obj/
+dist/
+TestResults/
+*.nupkg
+*.snupkg
+
+# IDE / editor state
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userprefs
+*.DotSettings.user
+
+# Local tooling caches
+.tools/

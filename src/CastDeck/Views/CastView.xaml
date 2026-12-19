@@ -1,0 +1,382 @@
+<UserControl x:Class="CastDeck.Views.CastView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{StaticResource TextPrimary}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Margin="28,18,28,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Cast" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="Pick a group, then open an app or send remote commands to every connected TV."
+                           Style="{StaticResource PageSubtitle}" Margin="0,4,0,0" />
+            </StackPanel>
+            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}"
+                    AutomationProperties.Name="Refresh" VerticalAlignment="Center" ToolTip="Refresh device status now">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE72C;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,7,0" />
+                    <TextBlock Text="Refresh" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="28,14,22,20">
+
+                <!-- Groups -->
+                <Grid Margin="0,0,0,2">
+                    <TextBlock Text="GROUPS" Style="{StaticResource SectionLabel}" VerticalAlignment="Center" Margin="2,0,0,6" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource GhostButton}" Click="EditGroup_Click" AutomationProperties.Name="Edit group" Padding="9,4" MinHeight="28" Margin="0,0,4,6"
+                                Visibility="{Binding CanEditSelectedGroup, Converter={StaticResource BoolToVis}}" ToolTip="Rename, change TVs, or delete this group">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE70F;" Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,6,0" />
+                                <TextBlock Text="Edit group" VerticalAlignment="Center" FontSize="12" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource GhostButton}" Click="NewGroup_Click" AutomationProperties.Name="New group" Padding="9,4" MinHeight="28" Margin="0,0,0,6" ToolTip="Create a group of TVs">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE710;" Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,6,0" />
+                                <TextBlock Text="New group" VerticalAlignment="Center" FontSize="12" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding Groups}" Margin="0,0,0,4">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource ChipButton}"
+                                    Command="{Binding DataContext.SelectGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}">
+                                <TextBlock Text="{Binding Name}" />
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Services + YouTube + Remote -->
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.55*" />
+                        <ColumnDefinition Width="18" />
+                        <ColumnDefinition Width="1*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Streaming apps -->
+                    <Border Grid.Column="0" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel Margin="0,0,110,0">
+                                    <TextBlock Text="Streaming apps" Style="{StaticResource CardTitle}" />
+                                    <TextBlock Style="{StaticResource MutedText}" Margin="0,3,0,0"
+                                               Text="Opens on every connected TV in the selected group." />
+                                </StackPanel>
+                                <Button Style="{StaticResource LinkButton}" AutomationProperties.Name="Custom apps" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                        Click="CustomApps_Click" Margin="0,-4,-6,0" ToolTip="Add or remove custom Android TV apps">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE710;" Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,6,0" />
+                                        <TextBlock Text="Custom apps" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                            <Border Height="1" Background="{StaticResource StrokeSoft}" Margin="0,10,0,6" />
+                            <ItemsControl ItemsSource="{Binding Services}" HorizontalAlignment="Center">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel HorizontalAlignment="Center" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource ServiceTileButton}" ToolTip="{Binding Tooltip}"
+                                                AutomationProperties.Name="{Binding Name}" ToolTipService.InitialShowDelay="400"
+                                                Command="{Binding DataContext.LaunchServiceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}">
+                                            <StackPanel Width="80">
+                                                <Border Width="44" Height="44" CornerRadius="13" Background="{Binding TileBrush}" HorizontalAlignment="Center">
+                                                    <Grid>
+                                                        <TextBlock Text="{Binding Monogram}" Foreground="{Binding MonogramBrush}" FontSize="15"
+                                                                   FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                   Visibility="{Binding HasNoIcon, Converter={StaticResource BoolToVis}}" />
+                                                        <Path Data="{Binding IconGeometry}" Fill="{Binding MonogramBrush}" Stretch="Uniform"
+                                                              Width="28" Height="28" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                              Visibility="{Binding HasIcon, Converter={StaticResource BoolToVis}}" />
+                                                    </Grid>
+                                                </Border>
+                                                <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{StaticResource TextPrimary}"
+                                                           HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" MaxWidth="80" />
+                                                <TextBlock Text="{Binding InstalledSummary}" FontSize="9.5" Foreground="{StaticResource TextDim}"
+                                                           HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,0,0" MaxWidth="80" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Grid.Column="2">
+                        <!-- YouTube link -->
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="28" Height="28" CornerRadius="9" Background="#FF3B30">
+                                        <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="White"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Text="Open a YouTube link" Style="{StaticResource CardTitle}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource MutedText}" Margin="0,9,0,10"
+                                           Text="Paste a video link or ID to play it directly on the connected TVs in this group." />
+                                <Grid>
+                                    <TextBox x:Name="YoutubeBox" Text="{Binding YoutubeUrl, UpdateSourceTrigger=PropertyChanged}"
+                                             ToolTip="YouTube link or 11-character video ID">
+                                        <TextBox.InputBindings>
+                                            <KeyBinding Key="Return" Command="{Binding OpenYoutubeCommand}" />
+                                        </TextBox.InputBindings>
+                                    </TextBox>
+                                    <TextBlock Text="https://www.youtube.com/watch?v=…" Foreground="{StaticResource TextDim}" FontSize="12.5"
+                                               Margin="13,0,12,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding YoutubeUrl}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding YoutubeError}" Foreground="{StaticResource Red}" FontSize="11.5" TextWrapping="Wrap"
+                                               VerticalAlignment="Center" Margin="2,0,8,0"
+                                               Visibility="{Binding HasYoutubeError, Converter={StaticResource BoolToVis}}" />
+                                    <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Command="{Binding OpenYoutubeCommand}"
+                                            AutomationProperties.Name="Open on TVs" HorizontalAlignment="Right" Padding="13,8">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE768;" Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,7,0" />
+                                            <TextBlock Text="Open on TVs" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Group remote -->
+                        <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="Group remote" Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <Border Width="7" Height="7" CornerRadius="4" Background="{Binding GroupOnlineBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding GroupSummaryText}" FontSize="11.5" Foreground="{StaticResource TextMuted}"
+                                                   Margin="6,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Margin="0,14,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding GroupPlayPauseCommand}"
+                                            AutomationProperties.Name="Play or pause group" ToolTip="Send media key Play/Pause (keycode 85) to this group">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE768;" Style="{StaticResource Glyph}" FontSize="13" Margin="0,0,8,0" />
+                                            <TextBlock Text="Play / Pause" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Command="{Binding GroupStopCommand}"
+                                            AutomationProperties.Name="Stop group" ToolTip="Send media key Stop (keycode 86) to this group" Padding="14,9">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE71A;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,7,0" />
+                                            <TextBlock Text="Stop" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                                <TextBlock Text="{Binding GroupRemoteHint}" Style="{StaticResource MutedText}" Margin="0,11,0,0" FontSize="11.5" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <!-- TVs in this group -->
+                <Grid Margin="0,18,0,8">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="TVs in this group" FontSize="17" FontWeight="SemiBold" />
+                        <Border Background="{StaticResource ControlBg}" CornerRadius="9" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding GroupSummaryText}" FontSize="11.5" Foreground="{StaticResource TextMuted}" />
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource GhostButton}" Click="EditGroup_Click" AutomationProperties.Name="Edit group" Padding="10,6" MinHeight="30" Margin="0,0,4,0"
+                                Visibility="{Binding CanEditSelectedGroup, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE70F;" Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,6,0" />
+                                <TextBlock Text="Edit group" VerticalAlignment="Center" FontSize="12" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource GhostButton}" Click="ManageTvs_Click" AutomationProperties.Name="Add TV" Padding="10,6" MinHeight="30">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE710;" Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,6,0" />
+                                <TextBlock Text="Add TV" VerticalAlignment="Center" FontSize="12" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding GroupDevices}" Visibility="{Binding HasGroupDevices, Converter={StaticResource BoolToVis}}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource PanelBg}" BorderBrush="{StaticResource StrokeSoft}" BorderThickness="1"
+                                    CornerRadius="15" Padding="16" Width="300" MinHeight="156" Margin="0,0,14,14">
+                                <StackPanel>
+                                    <Grid>
+                                        <StackPanel Margin="0,0,92,0">
+                                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding MetaText}" FontSize="11" Foreground="{StaticResource TextDim}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Background="{Binding StateSoftBrush}" CornerRadius="10" Padding="8,4">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="6" Height="6" CornerRadius="3" Background="{Binding StateBrush}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding StateLabel}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding StateBrush}" Margin="5,0,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <Border Height="1" Background="{StaticResource StrokeSoft}" Margin="0,10,0,9" />
+                                    <TextBlock Text="{Binding CurrentApp}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,5,0,0" Visibility="{Binding IsOnline, Converter={StaticResource BoolToVis}}">
+                                        <Border Width="7" Height="7" CornerRadius="4" Background="{Binding PlaybackBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding PlaybackLabel}" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="6,0,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding HintText}" FontSize="11.5" Foreground="{StaticResource Amber}" TextWrapping="Wrap" Margin="0,5,0,0"
+                                               Visibility="{Binding IsNotOnline, Converter={StaticResource BoolToVis}}" />
+                                    <Grid Margin="0,10,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Style="{StaticResource IconButton}" Command="{Binding PlayPauseCommand}" AutomationProperties.Name="Play or pause on this TV" ToolTip="Play / Pause on this TV" Margin="0,0,6,0">
+                                                <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="12" />
+                                            </Button>
+                                            <Button Style="{StaticResource IconButton}" Command="{Binding StopCommand}" AutomationProperties.Name="Stop on this TV" ToolTip="Stop on this TV">
+                                                <TextBlock Text="&#xE71A;" FontFamily="Segoe MDL2 Assets" FontSize="12" />
+                                            </Button>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" HorizontalAlignment="Right" Style="{StaticResource SecondaryButton}"
+                                                Command="{Binding ReconnectCommand}" AutomationProperties.Name="Reconnect TV"
+                                                Visibility="{Binding CanReconnect, Converter={StaticResource BoolToVis}}"
+                                                Padding="10,6" MinHeight="32" FontSize="12" ToolTip="Try to connect to this TV again">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE72C;" Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,6,0" />
+                                                <TextBlock Text="Reconnect" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Empty state: no TVs saved at all -->
+                <Border Padding="30" Margin="0,0,0,10">
+                    <Border.Style>
+                        <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNoDevices}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel HorizontalAlignment="Center" MaxWidth="470">
+                        <Border Width="58" Height="58" CornerRadius="18" Background="{StaticResource AccentSoft}" HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE7F4;" Style="{StaticResource Glyph}" FontSize="25" Foreground="{StaticResource Accent}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="Add your first TV" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,0" />
+                        <TextBlock Style="{StaticResource MutedText}" TextAlignment="Center" Margin="0,7,0,0" FontSize="13"
+                                   Text="CastDeck controls Android TV and Google TV devices over your Wi-Fi network using Android debugging (ADB). Pair a TV once, and it stays in your deck." />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
+                            <Button Style="{StaticResource PrimaryButton}" Click="AddTv_Click" AutomationProperties.Name="Add a TV" Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE710;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,7,0" />
+                                    <TextBlock Text="Add a TV" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource SecondaryButton}" Click="ScanFromEmpty_Click" AutomationProperties.Name="Scan network">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE721;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,7,0" />
+                                    <TextBlock Text="Scan network" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource MutedText}" TextAlignment="Center" Margin="0,14,0,0" FontSize="11.5"
+                                   Text="No accounts or sign-ins are needed in CastDeck. Sign in to streaming apps once on each TV." />
+                    </StackPanel>
+                </Border>
+
+                <!-- Empty state: group has no TVs while others exist -->
+                <Border Padding="24" Margin="0,0,0,10">
+                    <Border.Style>
+                        <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding HasGroupDevices}" Value="False" />
+                                        <Condition Binding="{Binding HasNoDevices}" Value="False" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Grid>
+                        <StackPanel Margin="0,0,160,0">
+                            <TextBlock Text="No TVs in this group yet" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,4,0,0"
+                                       Text="Edit the group and select at least one TV to start casting together." />
+                        </StackPanel>
+                        <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                Click="EditGroup_Click" Visibility="{Binding CanEditSelectedGroup, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE70F;" Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,7,0" />
+                                <TextBlock Text="Edit group" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

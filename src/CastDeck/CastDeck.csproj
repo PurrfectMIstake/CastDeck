@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>CastDeck</AssemblyName>
+    <RootNamespace>CastDeck</RootNamespace>
+    <ApplicationIcon>Assets\CastDeck.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <Product>CastDeck</Product>
+    <Title>CastDeck</Title>
+    <Description>Multi-TV streaming launcher and group remote for Android TV and Google TV.</Description>
+    <Company>CastDeck</Company>
+    <Copyright>Copyright © 2026 CastDeck</Copyright>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Zeroconf" Version="3.7.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Adb\adb.exe" LogicalName="CastDeck.Resources.adb.exe" />
+    <EmbeddedResource Include="Adb\AdbWinApi.dll" LogicalName="CastDeck.Resources.AdbWinApi.dll" />
+    <EmbeddedResource Include="Adb\AdbWinUsbApi.dll" LogicalName="CastDeck.Resources.AdbWinUsbApi.dll" />
+    <EmbeddedResource Include="Adb\NOTICE.txt" LogicalName="CastDeck.Resources.NOTICE.txt" />
+    <EmbeddedResource Include="Adb\source.properties" LogicalName="CastDeck.Resources.source.properties" />
+    <Resource Include="Assets\CastDeck.ico" />
+    <Resource Include="Assets\CastDeck-256.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CastDeck.Tests" />
+  </ItemGroup>
+
+</Project>

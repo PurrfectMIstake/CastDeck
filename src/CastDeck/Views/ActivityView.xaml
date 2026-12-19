@@ -1,0 +1,79 @@
+<UserControl x:Class="CastDeck.Views.ActivityView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{StaticResource TextPrimary}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="28,18,28,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Activity" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="Recent CastDeck events, connection changes, and errors." Style="{StaticResource PageSubtitle}" Margin="0,4,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenDataFolderCommand}" AutomationProperties.Name="Open data folder" Margin="0,0,8,0"
+                        ToolTip="Open the folder with logs and saved devices">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE838;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,7,0" />
+                        <TextBlock Text="Open data folder" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource GhostButton}" Command="{Binding ClearActivityCommand}" AutomationProperties.Name="Clear activity"
+                        ToolTip="Clear the activity list and log file">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE74D;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,7,0" />
+                        <TextBlock Text="Clear" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="28,14,28,24" Padding="0">
+            <Grid>
+                <ListBox x:Name="LogList" ItemsSource="{Binding Activity}" Background="Transparent" BorderThickness="0"
+                         ItemContainerStyle="{StaticResource ActivityItemStyle}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         Padding="8,8,4,8" VirtualizingPanel.ScrollUnit="Pixel">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="10,6,8,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding TimeLabel}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"
+                                           Foreground="{StaticResource TextDim}" VerticalAlignment="Top" Margin="0,2,0,0" Width="62" />
+                                <Border Grid.Column="1" Background="{StaticResource ControlBg}" CornerRadius="6" Padding="6,2"
+                                        VerticalAlignment="Top" Margin="0,0,10,0" MinWidth="46">
+                                    <TextBlock Text="{Binding LevelLabel}" FontSize="10" FontWeight="SemiBold" Foreground="{Binding AccentBrush}"
+                                               HorizontalAlignment="Center" />
+                                </Border>
+                                <TextBlock Grid.Column="2" Text="{Binding Message}" FontSize="12.5" Foreground="{StaticResource TextPrimary}"
+                                           TextWrapping="Wrap" LineHeight="19" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                            Visibility="{Binding HasNoActivity, Converter={StaticResource BoolToVis}}">
+                    <Border Width="52" Height="52" CornerRadius="16" Background="{StaticResource ControlBg}" HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE81C;" Style="{StaticResource Glyph}" FontSize="21" Foreground="{StaticResource TextMuted}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="No activity yet" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,0" />
+                    <TextBlock Style="{StaticResource MutedText}" TextAlignment="Center" MaxWidth="340" Margin="0,5,0,0"
+                               Text="Connection changes, app launches, and remote commands will show up here." />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
